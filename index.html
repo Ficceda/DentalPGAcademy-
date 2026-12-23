@@ -1,0 +1,2337 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#075985">
+<title>DentalPGAcademy</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f0f4f8;color:#222}
+header{background:#075985;color:white;padding:22px 12px;text-align:center}
+header h1{margin:0;font-size:25px}
+header p{margin:6px 0 0;font-size:13px}
+nav{display:flex;background:#0c4a6e;position:sticky;top:0;z-index:10}
+nav button{flex:1;padding:15px 5px;border:0;background:transparent;color:white;font-size:15px;font-weight:bold}
+nav button.active{background:#0284c7}
+.container{max-width:850px;margin:18px auto;padding:0 12px 30px}
+.card{background:white;padding:18px;margin-bottom:15px;border-radius:10px;box-shadow:0 2px 8px #00000012}
+h2{color:#075985;margin-top:0}
+h3{margin-top:0}
+button{cursor:pointer}
+.primary{background:#075985;color:white;border:0;padding:11px 17px;border-radius:6px;font-size:15px}
+.secondary{background:#e0f2fe;color:#075985;border:0;padding:10px 15px;border-radius:6px;font-size:14px}
+.subject-list{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.subject-item{background:#f0f9ff;border:1px solid #bae6fd;padding:14px;border-radius:7px;font-size:14px;font-weight:bold;color:#075985;text-align:left;width:100%}
+.subject-item:active{background:#dbeafe}
+.chapter-item{display:block;width:100%;text-align:left;margin-bottom:9px}
+.exam-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-weight:bold;color:#075985;margin-bottom:15px}
+.progress{height:8px;background:#e2e8f0;border-radius:10px;overflow:hidden;margin:12px 0}
+.progress-bar{height:100%;background:#0284c7;width:0}
+.exam-buttons{display:flex;justify-content:space-between;gap:8px;margin-top:18px}
+.exam-buttons button{flex:1}
+.question-number{color:#64748b;font-size:14px}
+.option{display:block;padding:12px;margin:9px 0;border:1px solid #cbd5e1;border-radius:7px;background:white;cursor:pointer}
+.option:has(input:checked){background:#e0f2fe;border-color:#0284c7}
+.option input{margin-right:9px}
+.result-score{font-size:28px;color:#075985;font-weight:bold}
+.review-item{border-left:4px solid #0284c7;padding:12px;margin:12px 0;background:#f8fafc;border-radius:5px}
+.correct{color:#15803d;font-weight:bold}
+.wrong{color:#dc2626;font-weight:bold}
+.hidden{display:none!important}
+footer{text-align:center;padding:18px;color:#64748b;font-size:13px}
+.info{font-size:13px;color:#64748b;line-height:1.7}
+@media(max-width:500px){
+.subject-list{grid-template-columns:1fr}
+header h1{font-size:22px}
+}
+  
+
+/* MCQ TRUE / FALSE RADIO DESIGN */
+
+.mcq-option{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ padding:12px;
+ margin:9px 0;
+ border:1px solid #cbd5e1;
+ border-radius:7px;
+ background:white;
+}
+
+.mcq-option-text{
+ flex:1;
+ font-size:14px;
+}
+
+.tf-buttons{
+ display:flex;
+ gap:12px;
+ align-items:center;
+}
+
+.tf-choice{
+ display:flex;
+ align-items:center;
+ gap:4px;
+ font-size:14px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+.tf-choice input{
+ width:18px;
+ height:18px;
+ cursor:pointer;
+ accent-color:#0284c7;
+}
+
+.mcq-option.correct-option{
+ border-color:#15803d;
+}
+
+.mcq-option.wrong-option{
+ border-color:#dc2626;
+}
+
+/* IMPORTANT NOTES DESIGN */
+
+.notes-content{
+  font-size:15px;
+  line-height:1.8;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  color:#222;
+  margin-top:15px;
+}
+
+#notesNav{
+  background:#0c4a6e;
+}
+
+#notesNav.active{
+  background:#0284c7;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>DentalPGAcademy</h1>
+<p>Dental Postgraduate Learning Platform</p>
+</header>
+
+<nav>
+<button type="button" class="active" id="examNav"
+onclick="window.showExamHome()">
+Exam
+</button>
+
+<button type="button" id="notesNav"
+onclick="window.openImportantNotes()">
+Important Notes
+</button>
+</nav>
+
+<div class="container">
+
+<!-- IMPORTANT NOTES SUBJECT PAGE -->
+<section id="notesSubjectPage" class="hidden">
+
+<div class="card">
+
+<h2>Important Notes</h2>
+
+<p>Select Subject</p>
+
+<div id="notesSubjectList" class="subject-list"></div>
+
+</div>
+
+</section>
+
+
+<!-- IMPORTANT NOTES CHAPTER PAGE -->
+<section id="notesChapterPage" class="hidden">
+
+<div class="card">
+
+<button class="secondary" onclick="backToNotesSubjects()">
+← Back to Subjects
+</button>
+
+<h2 id="notesSubjectHeading" style="margin-top:20px"></h2>
+
+<p>Select Chapter</p>
+
+<div id="notesChapterList"></div>
+
+</div>
+
+</section>
+
+
+<!-- IMPORTANT NOTES CONTENT PAGE -->
+<section id="notesContentPage" class="hidden">
+
+<div class="card">
+
+<button class="secondary" onclick="backToNotesChapters()">
+← Back to Chapters
+</button>
+
+<h2 id="notesChapterHeading" style="margin-top:20px"></h2>
+
+<div id="notesContent" class="notes-content">
+Loading notes...
+</div>
+
+</div>
+
+</section>
+
+<!-- CATEGORY PAGE -->
+<section id="categoryPage">
+<div class="card">
+<h2>Select Examination Category</h2>
+<div class="subject-list">
+<button class="subject-item" onclick="openCategory('FCPS')">FCPS</button>
+<button class="subject-item" onclick="openCategory('MS/MD')">MS/MD</button>
+<button class="subject-item" onclick="openCategory('Diploma')">Diploma</button>
+</div>
+</div>
+</section>
+
+<!-- SUBJECT PAGE -->
+<section id="subjectPage" class="hidden">
+<div class="card">
+<button class="secondary" onclick="goCategories()">← Back</button>
+<h2 id="categoryHeading" style="margin-top:20px"></h2>
+<p>Select Subject</p>
+<div id="subjectList" class="subject-list"></div>
+<button class="primary" style="width:100%;margin-top:15px" onclick="startMockTest()">
+Start Mock Test
+</button>
+<p class="info" id="mockInfo"></p>
+</div>
+</section>
+
+<!-- CHAPTER PAGE -->
+<section id="chapterPage" class="hidden">
+<div class="card">
+<button class="secondary" onclick="goSubjects()">← Back to Subjects</button>
+<h2 id="subjectHeading" style="margin-top:20px"></h2>
+<p>Select a chapter to start a 10-question examination.</p>
+
+<button class="primary"
+id="subjectMockButton"
+style="width:100%;margin:12px 0 18px"
+onclick="startSubjectMockTest()">
+Subject Mock Test (All Chapters)
+</button>
+
+<div id="chapterList"></div>
+</div>
+</section>
+
+<!-- EXAM SETUP / QUIZ -->
+<section id="quizArea" class="hidden">
+<div class="card">
+<div class="exam-top">
+<span id="questionCounter"></span>
+<span id="timer">Time: 00:00</span>
+</div>
+<div class="progress">
+<div class="progress-bar" id="progressBar"></div>
+</div>
+<p class="question-number" id="questionSubject"></p>
+<p class="question-number" id="questionType"></p>
+<h3 id="questionText"></h3>
+<div id="optionsArea"></div>
+<div class="exam-buttons">
+<button class="secondary" onclick="previousQuestion()">Previous</button>
+<button class="primary" id="nextBtn" onclick="nextQuestion()">Next</button>
+</div>
+<button class="primary" style="width:100%;margin-top:12px;background:#15803d" onclick="submitExam()">Submit Exam</button>
+</div>
+</section>
+
+<!-- RESULT -->
+<section id="resultArea" class="hidden">
+<div class="card">
+<h2>Examination Result</h2>
+<p class="result-score" id="finalScore"></p>
+<p id="correctCount"></p>
+<p id="wrongCount"></p>
+<p id="unansweredCount"></p>
+<p id="examDetails" class="info"></p>
+<button class="primary" onclick="showReview()">Question Review</button>
+<button class="secondary" onclick="returnAfterExam()">Back</button>
+</div>
+</section>
+
+<!-- REVIEW -->
+<section id="reviewArea" class="hidden">
+<div class="card">
+<h2>Question Review</h2>
+<div id="reviewContent"></div>
+<button class="primary" onclick="returnAfterExam()">Back</button>
+</div>
+</section>
+
+</div>
+
+<footer>DentalPGAcademy<br>
+5223
+</footer>
+
+<script>
+
+// =======================================
+// SUBJECT LIST
+// =======================================
+
+const subjects = {
+
+FCPS:[
+"Oral Anatomy",
+"General Anatomy",
+"General Physiology",
+"Oral Physiology",
+"General Pathology",
+"Oral Pathology",
+"Biochemistry",
+"Microbiology",
+"Pharmacology",
+"Biostatistics",
+"Dental Materials",
+"Behaviour Science"
+],
+
+"MS/MD":[
+"Oral Anatomy",
+"General Anatomy",
+"General Physiology",
+"Oral Physiology",
+"General Pathology",
+"Oral Pathology",
+"Biochemistry",
+"Microbiology",
+"Pharmacology",
+"Prosthodontics",
+"Conservative Dentistry",
+"Orthodontics",
+"Paediatrics",
+"Oral Surgery"
+],
+
+Diploma:[
+"Oral Anatomy",
+"General Anatomy",
+"General Physiology",
+"Oral Physiology",
+"General Pathology",
+"Oral Pathology",
+"Biochemistry",
+"Microbiology",
+"Pharmacology",
+"Prosthodontics",
+"Conservative Dentistry",
+"Orthodontics",
+"Paediatrics",
+"Oral Surgery"
+]
+
+};
+
+
+// =======================================
+// SUBJECT CHAPTER DATABASE
+// =======================================
+
+const chapters = {
+
+"Biochemistry":[
+"Metabolism Introduction","Carbohydrate Metabolism","Protein Metabolism",
+"Lipid Metabolism","Lipoprotein Metabolism","Nutrition","Minerals",
+"Vitamins","Biochemistry"
+],
+
+"Microbiology":[
+"Bacterial Structure","Spore","Bacterial Growth","Classification",
+"Normal Flora","Exotoxin","Vaccine Bacterial","Sterilization",
+"Antimicrobial Agents","Drug Resistance","Gram Positive Cocci",
+"Gram Negative Cocci","Gram Positive Rods","Enterobacteriaceae",
+"Gram Negative Rods","Mycobacteria","Actinomycetes","Mycoplasma",
+"Spirochetes","Obligate Intracellular Parasite",
+"Infectious Gastroenteritis","Basic Virology","Clinical Virology",
+"Parasitology","Mycology","Special"
+],
+
+"Pharmacology":[
+"Introduction","Administration","Absorption","Metabolism",
+"Bioavailability","Distribution","Blood Brain and Placental Barrier",
+"Pregnancy","Lactation","Plasma Protein Bound Drug","Drug Action",
+"Half Life","Adverse Reaction","Biotransformation",
+"Enzyme Induction and Inhibition","Elimination","Therapeutic Index",
+"Cholinergic Agonists and Antagonists","Anti Nicotinic",
+"Autonomic Nervous System","Adrenergic Receptors","Adrenergic Drugs",
+"Anti Adrenergic Agents","GIT","Anti Platelet","Anti Coagulant",
+"Sedatives and Hypnotics","Anti Convulsants","Heart Failure",
+"Anti Arrhythmic","Hypertension","Bronchial Asthma","Anti Histamine",
+"Anti Tubercular","Endocrine","Anti Diabetic","Antibiotics",
+"Penicillin","Cephalosporin","Protein Synthesis Inhibitors",
+"Nucleic Acid Synthesis Inhibitors","Analgesics","General Anaesthetics",
+"Sterilization","Fluoride","Anti Plaque Agents","Dentrifrices",
+"Mouthwash","Local Anesthetics","Dental Analgesics",
+"Obtundents/Desensitizing Agents","Mummyfying Agents","Astringents",
+"Hemostatic Agents","Sialogogue & Anti Sialogogue"
+],
+
+"Biostatistics":[
+"Introduction","Data and Variables","Data Presentation","Population",
+"Sampling","Study Design","Location","Dispersion","Distribution",
+"Standardized Value","Inferential Statistics","Probability & P Value",
+"Hypothesis Testing","Epidemiological Measures and Bias",
+"Investigating Relationship","Regression","Risk Management",
+"Diagnostic Test"
+],
+
+"Oral Anatomy":[
+"Enamel","Dentin","Cementum","Pulp","Periodontal Ligament",
+"Alveolar Bone","Salivary Glands","Oral Mucosa",
+"Temporomandibular Joint","General Embryology",
+"Development of Teeth","Morphology of Teeth"
+],
+
+"General Anatomy":[
+"Introduction and overview of living anatomy of the head and neck","Osteology of the head and neck","Scalp, temple and face",
+"Skin, superficial fascia and deep fascia of the neck","Side of the neck, sternocleidomastoid muscle and posterior triangle","Anterior region of the neck : anterior triangle, ansa cervicalis and infrahyoid/strap muscles","Back of the neck, suboccipital region, cervical spinal column and joints of neck",
+"Parotid region : parotid gland and extracranial course of facial nerve","Submandibular region",
+"Temporal fossa, infratemporal fossa, temporomandibular joint and pterygopalatine fossa","Thyroid and parathyroid glands, trachea and oesophagus","Pre and paravertebral regions and root of the neck","Oral cavity, teeth and tongue","Pharynx and palate",
+"Larynx","Blood supply and lymphatic drainage of the head and neck","Nose and paranasal air sinuses",
+"Ear : external ear, middle ear, pharyngotympanic tube and internal ear","Orbit and eyeball","Vertebral canal and spinal cord",
+"Cranial cavity, cranial meninges and pituitary gland",
+"Cranial Nerves","Brain","Cell","Cytoplasmic Organelles",
+"Cytoskeleton","Nucleus","Cell Cycle","Cell Division",
+"Basement Membrane","Intercellular Adhesion and Junctions",
+"Specializations of Apical Cell Surface","Epithelial Tissue","Glands",
+"Connective Tissue","Adipose Tissue","Cartilage","Bone","Joints",
+"Nerve Tissue","Muscular Tissue","CVS Tissue","Respiratory Tissue",
+"Lymphatic Organ","Skin","Alimentary System","Endocrine System",
+"Urinary System","Reproductive System","Thorax","Abdomen","Embryology"
+],
+
+"Oral Physiology":[
+"Salivary Glands & Salivation",
+"Taste Modalities, Receptors & Transduction",
+"Mastication","Swallowing & Sucking","Speech"
+],
+
+"General Physiology":[
+"Endocrine System","Nervous System","Blood & Haematology","General Physiology","Respiratory System",
+"GIT Physiology","Renal System","Body Fluid","Electrolyte Balance","Acid Base Balance",
+"CVS System"
+],
+
+"Behaviour Science":[
+"Behaviour Science","Medical Ethics"
+],
+
+"Paediatrics":[
+"Morphology of Deciduous Teeth","Growth & Development",
+"Eruption Related Problems","Behaviour Guidance Techniques",
+"Preventive & Interceptive Orthodontics","Pernicious Oral Habits",
+"Dental Caries","Gingival and Periodontal Disease",
+"Oral Hygiene & Fluorides","Crowns","Dental Extractions",
+"Pulp Therapy","Trauma and Its Management"
+],
+
+"Dental Materials":[
+"Impression Materials","Gypsum product","Waxes",
+"Composites & Bonding Agents","Amalgam","Cements","Ceramics",
+"Investment & Refractory Materials","Direct Filling Gold",
+"Denture Resins & Polymers","Abrasion & Polishing Materials",
+"Dental Casting & Metal Fabrication Procedures"
+],
+
+"Prosthodontics":[
+"Introduction To Complete Denture","Diagnosis & Treatment Planning",
+"Impression In Complete Denture","Objectives Of Impression Making",
+"Master Impression Making","Anatomical Landmarks Of Maxilla",
+"Jaw Relation","Occlusal Rim","Maxillomandibular Relations",
+"Articulators & Articulation","Occlusion","Denture Processing",
+"Insertion","Relining & Rebasing","Special Complete Denture",
+"Removable Partial Denture (RPD)",
+"Diagnosis, Treatment Planning & Mouth Preparation","RPD Design",
+"Components Parts Of RPD","Correction Of RPD","Fixed Partial Denture (FPD)",
+"Parts Of FPD","FPD Design","Abutments","Tooth Presentation",
+"Impression Making In FPD","Casting & Soldering",
+"Maxillofacial Prosthesis","Implantology","Dental Materials"
+],
+
+"Conservative Dentistry":[
+"Introduction To Operative Dentistry","Dental Caries","Dental Plaque",
+"Pits & Fissure Sealant","Principles Of Tooth Preparation",
+"Isolation Of The Operating Field","Infection Control","Pulp Protection",
+"Interim Restorations","Bonding Agent & Technique","Smear Layer",
+"Composite Restorations","Tooth Preparation - Amalgam vs Composites",
+"Amalgam Restorations","Pin Retained Restorations",
+"Glass Ionomer Cements","Tooth Discolouration","Bleaching",
+"Cervical Lesions","Tooth Hypersensitivity","Scope Of Endodontics",
+"Pulp & Periradicular Tissue","Pathologies Of Pulp & Peri-Apex",
+"Pulpal Pathologies","Periapex Pathologies","Endodontic Microbiology",
+"Pulp Vitality Testing","Radiograph In Endodontics",
+"Differential Diagnosis Of Orofacial Pain","Asepsis In Endodontics",
+"Endodontic Instruments","Internal Anatomy","Access Cavity Preparation",
+"Working Length Determination","Irrigation & Intracanal Medicaments",
+"Chelating Agents","Intracanal Medicaments",
+"Cleaning & Shaping Of Root Canal System","Obturation",
+"Obturation Techniques","Single Visit Endodontics (SVE)",
+"Mid Treatment Flare-Ups In Endodontics","Endodontic Emergencies",
+"Endodontic Failures & Retreatment","Procedural Accidents",
+"Surgical Endodontics","Endodontic Periodontal Relationship",
+"Management Of Traumatic Injuries","Tooth Resorption",
+"Crack Tooth Syndrome","Lasers In Endodontics"
+],
+
+"Orthodontics":[
+"Introduction","Normal Occlusion","Malocclusion","Habits",
+"Orthodontic Diagnosis","Cephalometrics","Model Analysis",
+"Tooth Movement","Anchorage","Preventive & Interceptive Orthodontics",
+"Gaining Space","Orthodontics Appliance","Myofunctional Appliance",
+"Orthopaedic Appliance","Common Malocclusion","Retention & Relapse"
+],
+
+"Oral Surgery":[
+"Principles Of Surgery","Orofacial Infection","Minor Oral Surgery",
+"Facial Trauma","Radiology","TMJ Disorder","Surgical Endodontics",
+"Salivary Gland Diseases","Oral Cancer","Medical Emergencies",
+"Anaphylaxis","Miscellaneous","Developmental Defects",
+"Medically Compromised Patients","Cyst","Special"
+],
+
+"General Pathology":[
+"Cellular Responses","Cell Injury","Necrosis","Apoptosis",
+"Necroptosis","Autophagy","Intracellular Accumulation","Fatty Change",
+"Pigments","Free Radicals","Cellular Adaptation","Pathologic Calcification",
+"Cellular Aging","Introduction to Inflammation","Acute Inflammation",
+"Chemical Mediators Of Inflammation","Systemic Effects",
+"Acute Phase Proteins","Chronic Inflammation",
+"Granulomatous Inflammation & Granuloma","Tissue Repair","Collagen",
+"Granulation Tissue","Wound Healing","Scar","Oedema",
+"Hyperemia & Congestion","Haemorrhage","Haemostasis","DIC",
+"Thrombosis","Embolism","Infarction","Shock","SIRS","Stem Cells",
+"Cell Cycle","Neoplasm","Nomenclature","Characteristics","Epidemiology",
+"Carcinogens","Premalignant Conditions","Neoplasms In HIV Infection",
+"Neoplasia Of Different Cells","Molecular Basis Of Cancer","Oncogens",
+"P53","Antitumour Effector Mechanisms","Tumour Angiogenesis",
+"Chromosome Changes In Cancer","Clinical Aspects Of Neoplasia",
+"Paraneoplastic Syndromes","Hormone Secreting & Dependent Tumours",
+"Grading & Staging","Laboratory Diagnosis","Fixation Of Tissues",
+"Radio & Chemo Sensitivity Of Neoplasms","Introduction To Genetics",
+"Chromosomes","DNA & RNA","Genetic Code","Barr Body",
+"Chromosomes & Genetic Diseases","Mutation","Genetic Diseases",
+"Chromosome Mutations","Common Terms","Mendelian Disorders",
+"Multifactorial Inheritances","Cytogenetic Disorders Involving Autosomes",
+"Cytogenetic Disorders Involving Sex Chromosomes",
+"Imprinted Genes Implicated In Human Disease",
+"Trinucleotide Repeat Disorders","Diagnosis","Miscellaneous",
+"Immunity","Vaccine","Immune Response","Lymphoid Organs","Cytokines",
+"Antigen & Immunogen","Antibody & Immunoglobins","Complement",
+"Hypersensitivity","MHC/HLA","Transplantation & Tumour Immunity",
+"Tolerance","Autoimmunity","Autoantibodies","Antigen Antibody Reactions",
+"Immunodeficiency Disorders","Amyloidosis","Angioedema"
+],
+
+"Oral Pathology":[
+"Principles of investigation, diagnosis and treatment","Disorders of tooth development","Disorders of development",
+"Dental caries","Pulpitis and apical periodontitis",
+"Tooth wear, resorption, hypercementosis and osseointegration","Periodontal diseases",
+"Osteomyelitis, osteitis and osteonecrosis of the jaws","Major infections of the mouth and face",
+"Cysts in and around the jaw","Odontogenic tumours and related jaw lesions",
+"Non odontogenic tumours of the jaws and facial skeleton","Inherited, metabolic and other non neoplastic bone diseases",
+"Disorders of the temporomandibular joints and trismus","Diseases of the oral mucosa : mucosal infections",
+"Diseases of the oral mucosa : non infective stomatitis","Tongue disorders","Benign chronic white mucosal lesions",
+"Potentially malignant disorders","Oral cancer","Other mucosal and lip carcinomas","Non neoplastic diseases of salivary glands",
+"Salivary gland tumours","Benign mucosal swellings","Soft tissue tumours","Oral pigmented lesions",
+"Cosmetic Procedures","Anaemias, leukaemias and lymphomas","Haemorrhagic disorders","Immunodeficiency",
+"Allergy, autoimmune and autoinflammatory disease","Cervical lymphadenopathy",
+"Cardiovascular disease","Respiratory tract disease",
+"Gastrointestinal and liver disease",
+"Nutritional deficiencies","Endocrine disorders and pregnancy",
+"Renal disease","Orofacial pain, headache and neurological disorders","Physical and learning disability",
+"Mental health conditions","Dentistry and older people","Complications of systemic drug treatment",
+"Medical emergencies","Adverse events in dentistry"
+
+]
+
+};
+
+
+// =======================================
+// QUESTION JSON FILES
+// =======================================
+
+
+const questionJsonFiles = {
+"Oral Anatomy":["oral-anatomy.json","oral anatomy.json"],
+"General Anatomy":["general-anatomy.json","general anatomy.json"],
+"General Physiology":["general-physiology.json","general physiology.json"],
+"Oral Physiology":["oral-physiology.json","oral physiology.json"],
+"General Pathology":["general-pathology.json","general pathology.json"],
+"Oral Pathology":["oral-pathology.json","oral pathology.json"],
+"Biochemistry":["biochemistry.json"],
+"Microbiology":["microbiology.json"],
+"Pharmacology":["pharmacology.json"],
+"Biostatistics":["biostatistics.json"],
+"Behaviour Science":["behaviour-science.json","behaviour science.json"],
+"Paediatrics":["paediatrics.json"],
+"Dental Materials":["dental-materials.json","dental materials.json"],
+"Prosthodontics":["prosthodontics.json"],
+"Conservative Dentistry":["conservative-dentistry.json","conservative dentistry.json"],
+"Orthodontics":["orthodontics.json"],
+"Oral Surgery":["oral-surgery.json","oral surgery.json"]
+};
+
+
+
+// =======================================
+// EXAM VARIABLES
+// =======================================
+
+let activeCategory="";
+let activeSubject="";
+let activeChapter="";
+let examMode="chapter";
+
+let examQuestions=[];
+let currentQuestion=0;
+let userAnswers=[];
+let timeLeft=0;
+let timerInterval=null;
+let examFinished=false;
+
+
+let marksPerCorrect=1;
+let mcqMarksPerOption=0.20;
+let negativeMarking=0.20;
+let secondsPerQuestion=36;
+
+
+let examOrigin="chapter";
+
+
+// =======================================
+// RANDOM SHUFFLE
+// =======================================
+
+function shuffleQuestions(array){
+
+const shuffled=[...array];
+
+for(let i=shuffled.length-1;i>0;i--){
+
+const j=Math.floor(Math.random()*(i+1));
+
+[shuffled[i],shuffled[j]]=
+[shuffled[j],shuffled[i]];
+
+}
+
+return shuffled;
+
+}
+
+
+// =======================================
+// EXAM CONFIGURATION
+// =======================================
+
+
+function getExamConfig(){
+
+if(activeCategory==="FCPS"){
+
+return {
+total:150,
+sbaPercent:60,
+mcqPercent:40,
+marks:2,
+mcqMarks:0.40,
+negative:0,
+seconds:96
+};
+
+}
+
+if(activeCategory==="MS/MD"){
+
+return {
+total:200,
+sbaPercent:10,
+mcqPercent:90,
+marks:1,
+mcqMarks:0.20,
+negative:0.20,
+seconds:54
+};
+
+}
+
+return {
+total:100,
+sbaPercent:20,
+mcqPercent:80,
+marks:1,
+mcqMarks:0.20,
+negative:0.20,
+seconds:72
+};
+
+}
+
+
+
+// =======================================
+// QUESTION COUNTS
+// =======================================
+
+function getQuestionCounts(total){
+
+const config=getExamConfig();
+
+const sba=Math.round(total*config.sbaPercent/100);
+
+return {
+SBA:sba,
+MCQ:total-sba
+};
+
+}
+
+
+
+// =======================================
+// LOAD QUESTIONS: FIREBASE FIRST, JSON BACKUP
+// =======================================
+
+
+async function loadQuestions(subjectsToLoad){
+
+let allQuestions=[];
+let firebaseQuestions=[];
+
+// STEP 1: FIREBASE QUESTIONS
+
+try{
+
+if(typeof window.getFirebaseQuestions==="function"){
+
+const data=await window.getFirebaseQuestions(subjectsToLoad);
+
+if(Array.isArray(data)){
+firebaseQuestions=data;
+}
+
+}
+
+}catch(error){
+
+console.warn("Firebase loading failed:",error);
+
+}
+
+
+// STEP 2: JSON BACKUP
+
+const folders=[
+"SBA questions",
+"MCQ questions"
+];
+
+for(const subject of subjectsToLoad){
+
+const filenames=questionJsonFiles[subject]||[];
+
+for(const folder of folders){
+
+let loaded=false;
+
+for(const filename of filenames){
+
+try{
+
+const url="./"+encodeURIComponent(folder)+"/"+encodeURIComponent(filename);
+
+const response=await fetch(url);
+
+if(!response.ok){
+
+if(response.status===404) continue;
+
+throw new Error("HTTP "+response.status+" for "+url);
+
+}
+
+const data=await response.json();
+
+if(!Array.isArray(data)){
+
+throw new Error(url+" must contain a JSON array.");
+
+}
+
+const valid=data.filter(q=>{
+
+if(!q || typeof q.question!=="string") return false;
+
+if(!Array.isArray(q.options) || q.options.length!==5) return false;
+
+const type=String(q.type||"SBA").toUpperCase();
+
+if(type==="SBA"){
+
+return Number.isInteger(q.answer) &&
+q.answer>=0 && q.answer<5;
+
+}
+
+if(type==="MCQ"){
+
+return Array.isArray(q.answer) &&
+q.answer.length===5 &&
+q.answer.every(a=>typeof a==="boolean");
+
+}
+
+return false;
+
+}).map(q=>({
+
+...q,
+subject:subject,
+type:String(q.type||"SBA").toUpperCase()
+
+}));
+
+allQuestions.push(...valid);
+
+loaded=true;
+break;
+
+}catch(error){
+
+if(error.message.includes("HTTP 404")) continue;
+
+throw error;
+
+}
+
+}
+
+if(!loaded){
+
+console.warn(
+"JSON file not found:",
+folder,
+subject
+);
+
+}
+
+}
+
+}
+
+
+// STEP 3: COMBINE FIREBASE + JSON
+
+const combined=[
+...firebaseQuestions,
+...allQuestions
+];
+
+// Remove duplicate questions
+
+const unique=[];
+const seen=new Set();
+
+for(const q of combined){
+
+if(!q || typeof q.question!=="string") continue;
+
+if(!Array.isArray(q.options) || q.options.length!==5) continue;
+
+const type=String(q.type||"SBA").toUpperCase();
+
+if(type==="SBA"){
+
+if(!Number.isInteger(q.answer) ||
+q.answer<0 || q.answer>=5) continue;
+
+}else if(type==="MCQ"){
+
+if(!Array.isArray(q.answer) ||
+q.answer.length!==5 ||
+!q.answer.every(a=>typeof a==="boolean")) continue;
+
+}else{
+
+continue;
+
+}
+
+if(!subjectsToLoad.includes(q.subject)) continue;
+
+const key=JSON.stringify([
+q.subject,
+q.chapter,
+type,
+q.question
+]);
+
+if(seen.has(key)) continue;
+
+seen.add(key);
+
+unique.push({
+...q,
+type:type
+});
+
+}
+
+console.log("Total questions loaded:",unique.length);
+
+if(unique.length===0){
+
+throw new Error(
+"No valid questions found. Check JSON folders, filenames and Firebase documents."
+);
+
+}
+
+return unique;
+
+}
+
+
+// =======================================
+// SELECT QUESTIONS BY SBA / MCQ RATIO
+// =======================================
+
+
+function selectQuestions(allQuestions,total){
+
+const counts=getQuestionCounts(total);
+
+const sbaQuestions=shuffleQuestions(
+allQuestions.filter(q=>q.type==="SBA")
+);
+
+const mcqQuestions=shuffleQuestions(
+allQuestions.filter(q=>q.type==="MCQ")
+);
+
+// Required question availability check
+
+if(sbaQuestions.length<counts.SBA){
+
+throw new Error(
+"Required SBA questions: "+counts.SBA+
+", Available: "+sbaQuestions.length
+);
+
+}
+
+if(mcqQuestions.length<counts.MCQ){
+
+throw new Error(
+"Required MCQ questions: "+counts.MCQ+
+", Available: "+mcqQuestions.length
+);
+
+}
+
+// Select MCQ first
+
+const selectedMCQ=
+mcqQuestions.slice(0,counts.MCQ);
+
+// Select SBA after MCQ
+
+const selectedSBA=
+sbaQuestions.slice(0,counts.SBA);
+
+// Keep fixed sequence: MCQ → SBA
+
+return [
+...selectedMCQ,
+...selectedSBA
+];
+
+}
+
+
+// =======================================
+// RANDOMIZE OPTIONS
+// =======================================
+
+
+function randomizeQuestionOptions(question){
+
+const q={...question};
+
+const indexes=shuffleQuestions(
+q.options.map((_,i)=>i)
+);
+
+const oldOptions=[...q.options];
+
+q.options=indexes.map(i=>oldOptions[i]);
+
+if(q.type==="SBA"){
+
+const oldAnswer=q.answer;
+
+q.answer=indexes.indexOf(oldAnswer);
+
+}else if(q.type==="MCQ"){
+
+const oldAnswers=[...q.answer];
+
+q.answer=indexes.map(i=>oldAnswers[i]);
+
+}
+
+return q;
+
+}
+
+
+
+// =======================================
+// OPEN CATEGORY
+// =======================================
+
+function openCategory(category){
+
+activeCategory=category;
+
+document.getElementById("categoryPage")
+.classList.add("hidden");
+
+document.getElementById("subjectPage")
+.classList.remove("hidden");
+
+document.getElementById("chapterPage")
+.classList.add("hidden");
+
+document.getElementById("categoryHeading")
+.textContent=category+" Examination";
+
+const list=document.getElementById("subjectList");
+
+list.innerHTML="";
+
+subjects[category].forEach(subject=>{
+
+const button=document.createElement("button");
+
+button.className="subject-item";
+
+button.textContent=subject;
+
+button.onclick=()=>openSubject(subject);
+
+list.appendChild(button);
+
+});
+
+const config=getExamConfig();
+
+document.getElementById("mockInfo").textContent=
+"Mock Test: "+config.total+
+" Questions | SBA: "+config.sbaPercent+
+"% | MCQ: "+config.mcqPercent+"%";
+
+window.scrollTo(0,0);
+
+}
+
+
+// =======================================
+// OPEN SUBJECT
+// =======================================
+
+function openSubject(subject){
+
+activeSubject=subject;
+
+document.getElementById("subjectPage")
+.classList.add("hidden");
+
+document.getElementById("chapterPage")
+.classList.remove("hidden");
+
+document.getElementById("subjectHeading")
+.textContent=subject;
+
+document.getElementById("subjectMockButton")
+.textContent=subject+" Mock Test (All Chapters)";
+
+const list=document.getElementById("chapterList");
+
+list.innerHTML="";
+
+const subjectChapters=chapters[subject]||[];
+
+if(subjectChapters.length===0){
+
+list.textContent="Chapters will be available soon.";
+
+return;
+
+}
+
+subjectChapters.forEach((chapter,index)=>{
+
+const button=document.createElement("button");
+
+button.className="subject-item chapter-item";
+
+button.textContent=(index+1)+". "+chapter;
+
+button.onclick=()=>startChapterExam(subject,chapter);
+
+list.appendChild(button);
+
+});
+
+window.scrollTo(0,0);
+
+}
+
+// =======================================
+// BACK NAVIGATION
+// =======================================
+
+function goCategories(){
+
+document.getElementById("categoryPage")
+.classList.remove("hidden");
+
+document.getElementById("subjectPage")
+.classList.add("hidden");
+
+document.getElementById("chapterPage")
+.classList.add("hidden");
+
+window.scrollTo(0,0);
+
+}
+
+function goSubjects(){
+
+document.getElementById("subjectPage")
+.classList.remove("hidden");
+
+document.getElementById("chapterPage")
+.classList.add("hidden");
+
+window.scrollTo(0,0);
+
+}
+
+
+
+// =======================================
+// START CHAPTER EXAM - 10 QUESTIONS
+// =======================================
+
+async function startChapterExam(subject,chapter){
+
+activeSubject=subject;
+activeChapter=chapter;
+
+examMode="chapter";
+examOrigin="chapter";
+
+try{
+
+const allQuestions=await loadQuestions([subject]);
+
+const chapterQuestions=allQuestions.filter(q=>
+String(q.chapter||"").trim().toLowerCase()===
+chapter.trim().toLowerCase()
+);
+
+if(chapterQuestions.length===0){
+
+alert("No questions available for this chapter: "+chapter);
+
+return;
+
+}
+
+if(chapterQuestions.length<10){
+
+alert(
+"This chapter requires 10 questions. Available: "+
+chapterQuestions.length
+);
+
+return;
+
+}
+
+examQuestions=selectQuestions(chapterQuestions,10)
+.map(randomizeQuestionOptions);
+
+startExamSession();
+
+}
+
+catch(error){
+
+alert("Question loading error: "+error.message);
+
+}
+
+}
+
+// =======================================
+// START SUBJECT MOCK TEST - 50 QUESTIONS
+// =======================================
+
+async function startSubjectMockTest(){
+
+activeChapter="";
+
+examMode="subject";
+examOrigin="subject";
+
+const total=50;
+const config=getExamConfig();
+
+const mcqCount=Math.round(
+total*config.mcqPercent/100
+);
+
+const sbaCount=total-mcqCount;
+
+try{
+
+const allQuestions=await loadQuestions([activeSubject]);
+
+const mcqQuestions=shuffleQuestions(
+allQuestions.filter(q=>q.type==="MCQ")
+);
+
+const sbaQuestions=shuffleQuestions(
+allQuestions.filter(q=>q.type==="SBA")
+);
+
+// Check question availability
+
+if(mcqQuestions.length<mcqCount){
+
+alert(
+"Subject Mock Test requires "+mcqCount+
+" MCQ questions. Available: "+
+mcqQuestions.length
+);
+
+return;
+
+}
+
+if(sbaQuestions.length<sbaCount){
+
+alert(
+"Subject Mock Test requires "+sbaCount+
+" SBA questions. Available: "+
+sbaQuestions.length
+);
+
+return;
+
+}
+
+// Select 50 questions
+
+const selectedMCQ=
+mcqQuestions.slice(0,mcqCount);
+
+const selectedSBA=
+sbaQuestions.slice(0,sbaCount);
+
+// MCQ first, SBA second
+
+examQuestions=[
+...selectedMCQ,
+...selectedSBA
+].map(randomizeQuestionOptions);
+
+// Start examination
+
+startExamSession();
+
+}
+
+catch(error){
+
+alert(
+"Subject Mock Test Error: "+
+error.message
+);
+
+}
+
+}
+
+
+// =======================================
+// START MOCK TEST
+// =======================================
+
+async function startMockTest(){
+
+examMode="mock";
+examOrigin="subjects";
+
+activeChapter="";
+
+const config=getExamConfig();
+
+try{
+
+const allQuestions=await loadQuestions(
+subjects[activeCategory]
+);
+
+examQuestions=selectQuestions(
+allQuestions,
+config.total
+).map(randomizeQuestionOptions);
+
+startExamSession();
+
+}
+
+catch(error){
+
+alert("Mock Test Error: "+error.message);
+
+}
+
+}
+
+
+// =======================================
+// START EXAM SESSION
+// =======================================
+
+
+function startExamSession(){
+
+const config=getExamConfig();
+
+marksPerCorrect=config.marks;
+mcqMarksPerOption=config.mcqMarks;
+negativeMarking=config.negative;
+secondsPerQuestion=config.seconds;
+
+currentQuestion=0;
+
+userAnswers=new Array(
+examQuestions.length
+).fill(null);
+
+examFinished=false;
+
+timeLeft=
+examQuestions.length*secondsPerQuestion;
+
+clearInterval(timerInterval);
+
+document.getElementById("categoryPage")
+.classList.add("hidden");
+
+document.getElementById("subjectPage")
+.classList.add("hidden");
+
+document.getElementById("chapterPage")
+.classList.add("hidden");
+
+document.getElementById("quizArea")
+.classList.remove("hidden");
+
+document.getElementById("resultArea")
+.classList.add("hidden");
+
+document.getElementById("reviewArea")
+.classList.add("hidden");
+
+showQuestion();
+
+startTimer();
+
+window.scrollTo(0,0);
+
+}
+
+
+
+// =======================================
+// SHOW QUESTION
+// =======================================
+
+
+function showQuestion(){
+
+const q=examQuestions[currentQuestion];
+
+document.getElementById("questionCounter")
+.textContent=
+"Question "+(currentQuestion+1)+
+" of "+examQuestions.length;
+
+document.getElementById("questionSubject")
+.textContent=q.subject+
+(examMode==="chapter"?" | "+activeChapter:"");
+
+document.getElementById("questionType")
+.textContent="Question Type: "+q.type;
+
+document.getElementById("questionText")
+.textContent=q.question;
+
+document.getElementById("progressBar")
+.style.width=
+((currentQuestion+1)/examQuestions.length*100)+"%";
+
+const area=document.getElementById("optionsArea");
+
+area.innerHTML="";
+
+if(q.type==="SBA"){
+
+q.options.forEach((option,index)=>{
+
+const label=document.createElement("label");
+
+label.className="option";
+
+const radio=document.createElement("input");
+
+radio.type="radio";
+radio.name="answer";
+radio.value=index;
+
+if(userAnswers[currentQuestion]===index){
+radio.checked=true;
+}
+
+radio.onchange=()=>{
+
+userAnswers[currentQuestion]=index;
+
+};
+
+label.appendChild(radio);
+
+label.appendChild(
+document.createTextNode(
+String.fromCharCode(65+index)+". "+option
+)
+);
+
+area.appendChild(label);
+
+});
+
+}
+else if(q.type==="MCQ"){
+
+if(!Array.isArray(userAnswers[currentQuestion])){
+
+userAnswers[currentQuestion]=
+new Array(5).fill(null);
+
+}
+
+q.options.forEach((option,index)=>{
+
+const row=document.createElement("div");
+
+row.className="mcq-option";
+
+const text=document.createElement("div");
+
+text.className="mcq-option-text";
+
+text.textContent=
+String.fromCharCode(65+index)+". "+option;
+
+const buttons=document.createElement("div");
+
+buttons.className="tf-buttons";
+
+const selected=userAnswers[currentQuestion][index];
+
+// TRUE RADIO
+const trueLabel=document.createElement("label");
+
+trueLabel.className="tf-choice";
+
+const trueRadio=document.createElement("input");
+
+trueRadio.type="radio";
+trueRadio.name="mcq_"+currentQuestion+"_"+index;
+trueRadio.value="true";
+
+if(selected===true){
+trueRadio.checked=true;
+}
+
+trueRadio.onchange=()=>{
+
+userAnswers[currentQuestion][index]=true;
+
+};
+
+trueLabel.appendChild(trueRadio);
+trueLabel.appendChild(
+document.createTextNode("T")
+);
+
+// FALSE RADIO
+const falseLabel=document.createElement("label");
+
+falseLabel.className="tf-choice";
+
+const falseRadio=document.createElement("input");
+
+falseRadio.type="radio";
+falseRadio.name="mcq_"+currentQuestion+"_"+index;
+falseRadio.value="false";
+
+if(selected===false){
+falseRadio.checked=true;
+}
+
+falseRadio.onchange=()=>{
+
+userAnswers[currentQuestion][index]=false;
+
+};
+
+falseLabel.appendChild(falseRadio);
+falseLabel.appendChild(
+document.createTextNode("F")
+);
+
+buttons.appendChild(trueLabel);
+buttons.appendChild(falseLabel);
+
+row.appendChild(text);
+row.appendChild(buttons);
+
+area.appendChild(row);
+
+});
+
+}
+
+
+document.getElementById("nextBtn")
+.textContent=
+currentQuestion===examQuestions.length-1?
+"Finish":"Next";
+
+}
+
+
+
+// =======================================
+// NEXT / PREVIOUS
+// =======================================
+
+function nextQuestion(){
+
+if(currentQuestion<examQuestions.length-1){
+
+currentQuestion++;
+
+showQuestion();
+
+}else{
+
+submitExam();
+
+}
+
+}
+
+function previousQuestion(){
+
+if(currentQuestion>0){
+
+currentQuestion--;
+
+showQuestion();
+
+}
+
+}
+
+
+// =======================================
+// TIMER
+// =======================================
+
+function startTimer(){
+
+clearInterval(timerInterval);
+
+updateTimer();
+
+timerInterval=setInterval(()=>{
+
+if(examFinished){
+
+clearInterval(timerInterval);
+
+return;
+
+}
+
+timeLeft--;
+
+updateTimer();
+
+if(timeLeft<=0){
+
+clearInterval(timerInterval);
+
+submitExam();
+
+}
+
+},1000);
+
+}
+
+
+function updateTimer(){
+
+const minutes=Math.floor(timeLeft/60);
+
+const seconds=timeLeft%60;
+
+document.getElementById("timer").textContent=
+"Time: "+
+String(minutes).padStart(2,"0")+":"+
+String(seconds).padStart(2,"0");
+
+}
+
+
+// =======================================
+// SUBMIT EXAM
+// =======================================
+
+
+function submitExam(){
+
+if(examFinished)return;
+
+examFinished=true;
+
+clearInterval(timerInterval);
+
+let correct=0;
+let wrong=0;
+let unanswered=0;
+
+let correctOptions=0;
+let wrongOptions=0;
+let unansweredOptions=0;
+
+let score=0;
+let maximumMarks=0;
+
+let sbaCount=0;
+let mcqCount=0;
+
+examQuestions.forEach((q,index)=>{
+
+const user=userAnswers[index];
+
+if(q.type==="SBA"){
+
+sbaCount++;
+
+maximumMarks+=marksPerCorrect;
+
+if(user===null){
+
+unanswered++;
+
+}else if(user===q.answer){
+
+correct++;
+
+score+=marksPerCorrect;
+
+}else{
+
+wrong++;
+
+}
+
+}else if(q.type==="MCQ"){
+
+mcqCount++;
+
+maximumMarks+=
+q.options.length*mcqMarksPerOption;
+
+for(let i=0;i<5;i++){
+
+const selected=
+Array.isArray(user)?user[i]:null;
+
+if(selected===null || selected===undefined){
+
+unansweredOptions++;
+
+continue;
+
+}
+
+if(selected===q.answer[i]){
+
+correctOptions++;
+
+score+=mcqMarksPerOption;
+
+}else{
+
+wrongOptions++;
+
+score-=negativeMarking;
+
+}
+
+}
+
+}
+
+});
+
+document.getElementById("quizArea")
+.classList.add("hidden");
+
+document.getElementById("resultArea")
+.classList.remove("hidden");
+
+document.getElementById("finalScore")
+.textContent=
+"Score: "+score.toFixed(2)+
+" / "+maximumMarks.toFixed(2);
+
+document.getElementById("correctCount")
+.textContent=
+"SBA Correct: "+correct+
+" | MCQ Correct Options: "+correctOptions;
+
+document.getElementById("wrongCount")
+.textContent=
+"SBA Wrong: "+wrong+
+" | MCQ Wrong Options: "+wrongOptions;
+
+document.getElementById("unansweredCount")
+.textContent=
+"SBA Unanswered: "+unanswered+
+" | MCQ Unanswered Options: "+unansweredOptions;
+
+document.getElementById("examDetails")
+.textContent=
+activeCategory+" | "+
+(examMode==="chapter"?
+activeSubject+" | "+activeChapter:
+examMode==="subject"?
+activeSubject+" Subject Mock Test":
+"Mock Test")+
+" | SBA: "+sbaCount+
+" | MCQ: "+mcqCount;
+
+window.scrollTo(0,0);
+
+}
+
+
+
+// =======================================
+// QUESTION REVIEW
+// =======================================
+
+
+function showReview(){
+
+document.getElementById("resultArea")
+.classList.add("hidden");
+
+document.getElementById("reviewArea")
+.classList.remove("hidden");
+
+const review=document.getElementById("reviewContent");
+
+review.innerHTML="";
+
+examQuestions.forEach((q,index)=>{
+
+const div=document.createElement("div");
+
+div.className="review-item";
+
+const title=document.createElement("h3");
+
+title.textContent=
+"Q"+(index+1)+". "+q.question;
+
+div.appendChild(title);
+
+const type=document.createElement("p");
+
+type.textContent=q.subject+" | "+q.type;
+
+div.appendChild(type);
+
+if(q.type==="SBA"){
+
+const user=userAnswers[index];
+
+const userText=document.createElement("p");
+
+userText.textContent=
+user===null?
+"Your Answer: Not answered":
+"Your Answer: "+
+String.fromCharCode(65+user)+". "+q.options[user];
+
+userText.className=
+user===null?"wrong":
+user===q.answer?"correct":"wrong";
+
+div.appendChild(userText);
+
+const correctText=document.createElement("p");
+
+correctText.className="correct";
+
+correctText.textContent=
+"Correct Answer: "+
+String.fromCharCode(65+q.answer)+
+". "+q.options[q.answer];
+
+div.appendChild(correctText);
+
+}else if(q.type==="MCQ"){
+
+for(let i=0;i<5;i++){
+
+const selected=
+Array.isArray(userAnswers[index])?
+userAnswers[index][i]:null;
+
+const correctAnswer=q.answer[i];
+
+const line=document.createElement("p");
+
+line.textContent=
+String.fromCharCode(65+i)+". "+q.options[i]+
+" | Your Answer: "+
+(selected===null || selected===undefined?
+"Not answered":selected?"True":"False")+
+" | Correct: "+(correctAnswer?"True":"False");
+
+if(selected===null || selected===undefined){
+
+line.className="wrong";
+
+}else{
+
+line.className=
+selected===correctAnswer?"correct":"wrong";
+
+}
+
+div.appendChild(line);
+
+}
+
+}
+
+const explanation=document.createElement("p");
+
+explanation.textContent=
+"Explanation: "+(q.explanation||"Not available.");
+
+div.appendChild(explanation);
+
+review.appendChild(div);
+
+});
+
+window.scrollTo(0,0);
+
+}
+
+
+
+// =======================================
+// RETURN AFTER EXAM
+// =======================================
+
+function returnAfterExam(){
+
+clearInterval(timerInterval);
+
+document.getElementById("quizArea")
+.classList.add("hidden");
+
+document.getElementById("resultArea")
+.classList.add("hidden");
+
+document.getElementById("reviewArea")
+.classList.add("hidden");
+
+if(examOrigin==="chapter" || examOrigin==="subject"){
+
+document.getElementById("chapterPage")
+.classList.remove("hidden");
+
+}else{
+
+document.getElementById("subjectPage")
+.classList.remove("hidden");
+
+}
+
+window.scrollTo(0,0);
+
+}
+
+// =======================================
+// IMPORTANT NOTES NAVIGATION
+// =======================================
+
+let activeNotesSubject = "";
+let activeNotesChapter = "";
+
+
+// সব পেজ Hide করার Function
+function hideAllPages(){
+
+const pageIds = [
+"categoryPage",
+"subjectPage",
+"chapterPage",
+"quizArea",
+"resultArea",
+"reviewArea",
+"notesSubjectPage",
+"notesChapterPage",
+"notesContentPage"
+];
+
+pageIds.forEach(id => {
+document.getElementById(id).classList.add("hidden");
+});
+
+}
+
+
+// Navigation Active Design
+function setActiveNav(navId){
+
+document.getElementById("examNav")
+.classList.remove("active");
+
+document.getElementById("notesNav")
+.classList.remove("active");
+
+document.getElementById(navId)
+.classList.add("active");
+
+}
+
+
+// =======================================
+// EXAM HOME
+// =======================================
+
+function showExamHome(){
+
+hideAllPages();
+
+document.getElementById("categoryPage")
+.classList.remove("hidden");
+
+setActiveNav("examNav");
+
+window.scrollTo(0,0);
+
+}
+
+
+// =======================================
+// OPEN IMPORTANT NOTES
+// =======================================
+
+function openImportantNotes(){
+
+// চলমান পরীক্ষা থাকলে Notes-এ যাওয়ার আগে সতর্ক করবে
+if(
+!document.getElementById("quizArea").classList.contains("hidden")
+){
+
+const confirmExit = confirm(
+"আপনি কি চলমান পরীক্ষা থেকে বের হয়ে Important Notes দেখতে চান?"
+);
+
+if(!confirmExit) return;
+
+clearInterval(timerInterval);
+
+}
+
+hideAllPages();
+
+document.getElementById("notesSubjectPage")
+.classList.remove("hidden");
+
+setActiveNav("notesNav");
+
+const list = document.getElementById("notesSubjectList");
+
+list.innerHTML = "";
+
+// Exam-এর বিদ্যমান subjects থেকে Subject নেওয়া হচ্ছে
+// Duplicate Subject বাদ দেওয়া হচ্ছে
+const allSubjects = [...new Set(
+Object.values(subjects).flat()
+)];
+
+allSubjects.forEach(subject => {
+
+const button = document.createElement("button");
+
+button.className = "subject-item";
+
+button.textContent = subject;
+
+button.onclick = () => {
+openNotesSubject(subject);
+};
+
+list.appendChild(button);
+
+});
+
+window.scrollTo(0,0);
+
+}
+
+
+// =======================================
+// OPEN NOTES SUBJECT
+// =======================================
+
+function openNotesSubject(subject){
+
+activeNotesSubject = subject;
+
+hideAllPages();
+
+document.getElementById("notesChapterPage")
+.classList.remove("hidden");
+
+document.getElementById("notesSubjectHeading")
+.textContent = subject;
+
+const list = document.getElementById("notesChapterList");
+
+list.innerHTML = "";
+
+// Exam-এর বিদ্যমান chapters থেকে Chapter নেওয়া হচ্ছে
+const subjectChapters = chapters[subject] || [];
+
+if(subjectChapters.length === 0){
+
+list.textContent = "Chapters will be available soon.";
+
+return;
+
+}
+
+subjectChapters.forEach((chapter,index) => {
+
+const button = document.createElement("button");
+
+button.className = "subject-item chapter-item";
+
+button.textContent = (index+1) + ". " + chapter;
+
+button.onclick = () => {
+openNotesChapter(subject,chapter);
+};
+
+list.appendChild(button);
+
+});
+
+window.scrollTo(0,0);
+
+}
+
+
+// =======================================
+// OPEN NOTES CHAPTER
+// =======================================
+
+async function openNotesChapter(subject,chapter){
+
+activeNotesSubject = subject;
+
+activeNotesChapter = chapter;
+
+hideAllPages();
+
+document.getElementById("notesContentPage")
+.classList.remove("hidden");
+
+document.getElementById("notesChapterHeading")
+.textContent = chapter;
+
+const content = document.getElementById("notesContent");
+
+content.textContent = "Loading notes from Firebase...";
+
+window.scrollTo(0,0);
+
+try{
+
+if(typeof window.getFirebaseNotes !== "function"){
+
+throw new Error("Firebase Notes connection not ready.");
+
+}
+
+const note = await window.getFirebaseNotes(
+subject,
+chapter
+);
+
+if(!note){
+
+content.textContent =
+"Notes for this chapter are not available yet.";
+
+return;
+
+}
+
+content.textContent =
+note.content || "No reading content available.";
+
+}catch(error){
+
+console.error("Firebase Notes Error:",error);
+
+content.textContent =
+"ERROR CODE: " + (error.code || "Unknown") +
+"\n\nERROR MESSAGE: " + error.message;
+
+}
+}
+
+
+// =======================================
+// NOTES BACK BUTTONS
+// =======================================
+
+function backToNotesSubjects(){
+
+hideAllPages();
+
+document.getElementById("notesSubjectPage")
+.classList.remove("hidden");
+
+window.scrollTo(0,0);
+
+}
+
+
+function backToNotesChapters(){
+
+hideAllPages();
+
+document.getElementById("notesChapterPage")
+.classList.remove("hidden");
+
+window.scrollTo(0,0);
+
+}
+
+// =======================================
+// INITIALIZE APPLICATION
+// =======================================
+
+goCategories();
+
+</script>
+
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+  getFirestore,
+  collection,
+  getDocs,
+  doc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDveRaud-bsYLyY4Unzp7TtFZDJJEjdVNo",
+  authDomain: "dentalpgacademy-9eb5a.firebaseapp.com",
+  projectId: "dentalpgacademy-9eb5a",
+  storageBucket: "dentalpgacademy-9eb5a.firebasestorage.app",
+  messagingSenderId: "169064571132",
+  appId: "1:169064571132:web:8501f22ed4e9a33220b779"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// Firebase থেকে প্রশ্ন Load
+window.getFirebaseQuestions = async function(subjectsToLoad) {
+
+  const snapshot = await getDocs(
+    collection(db, "questions")
+  );
+
+  const allQuestions = snapshot.docs.map(doc => doc.data());
+
+  return allQuestions.filter(q =>
+    subjectsToLoad.includes(q.subject)
+  );
+};
+
+
+// =======================================
+// FIREBASE IMPORTANT NOTES LOADER
+// =======================================
+
+window.getFirebaseNotes = async function(subject, chapter) {
+
+  try {
+
+    // Subject ID তৈরি
+    const subjectId = subject
+      .replace(/[^a-zA-Z0-9 ]/g, "")
+      .replace(/\s+(.)/g, (_, c) => c.toUpperCase())
+      .replace(/^./, c => c.toLowerCase());
+
+    // Chapter ID তৈরি
+    const chapterId = chapter
+      .replace(/[^a-zA-Z0-9 ]/g, "")
+      .replace(/\s+(.)/g, (_, c) => c.toUpperCase())
+      .replace(/^./, c => c.toLowerCase());
+
+    console.log("Searching Firebase:", subjectId, chapterId);
+
+    const noteRef = doc(
+      db,
+      "importantNotes",
+      subjectId,
+      "chapters",
+      chapterId
+    );
+
+    const noteSnap = await getDoc(noteRef);
+
+    if (!noteSnap.exists()) {
+      console.log("Document not found:", subjectId, chapterId);
+      return null;
+    }
+
+    const data = noteSnap.data();
+
+    let content = "";
+
+    for (const [key, value] of Object.entries(data)) {
+
+      // শুধু chapterName field বাদ
+      if (key === "chapterName") continue;
+
+      const heading = key
+        .replace(/([A-Z])/g, " $1")
+        .replace(/^./, c => c.toUpperCase());
+
+      content += heading + "\n\n";
+
+      if (Array.isArray(value)) {
+        content += value.map(item => "• " + item).join("\n");
+      }
+      else if (typeof value === "object" && value !== null) {
+        content += JSON.stringify(value, null, 2);
+      }
+      else {
+        content += String(value);
+      }
+
+      content += "\n\n";
+    }
+
+    return { content };
+
+  } catch (error) {
+
+    console.error("Firebase Notes Error:", error);
+
+    throw error;
+
+  }
+
+};
+
+try {
+  const snapshot = await getDocs(collection(db, "questions"));
+
+  alert(
+    "Firestore read successful!\n" +
+    "Documents found: " + snapshot.size
+  );
+} catch (error) {
+  alert(
+    "Firestore read failed!\n" +
+    error.code + "\n" + error.message
+  );
+}
+</script>
+
+</body>
+</html>
